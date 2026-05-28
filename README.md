@@ -12,10 +12,10 @@ clicker_game_split/
 ├── images/
 │   ├── start.svg
 │   ├── restart.svg
-│   ├── active.svg
-│   ├── deactive.svg
+│   ├── draw_B.svg
+│   ├── draw_A.svg
 │   ├── gameover.svg
-│   └── hit.svg
+│   └── indicator.svg
 ├── sounds/
 │   └── pliki mp3
 └── scores.json
