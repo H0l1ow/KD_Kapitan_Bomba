@@ -1,9 +1,9 @@
-# Clicker Game - wersja podzielona na pliki
+# Kapitan D*pa
 
 ## Struktura
 
 ```text
-clicker_game_split/
+Game/
 ├── Kapitan_Dupa.py
 ├── game.py
 ├── assets.py
