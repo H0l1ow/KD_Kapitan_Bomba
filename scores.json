@@ -1,7 +1,11 @@
 [
   {
-    "name": "ASKJD",
-    "value": 380
+    "name": "BOT",
+    "value": 2880
+  },
+  {
+    "name": "KOZAK",
+    "value": 400
   },
   {
     "name": "DAN",

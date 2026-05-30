@@ -6,6 +6,7 @@ import time
 import pygame
 
 from assets import AssetManager
+
 from config import (
     BG,
     FPS,
@@ -17,9 +18,10 @@ from config import (
     SCORE_FILE,
     UI_SCALE,
     WIDTH,
+    AUTO_CLICKER_HITS_PER_SECOND,
 )
 from score_store import ScoreStore
-
+from auto_clicker import AutoClicker
 
 class Game:
     def __init__(self) -> None:
@@ -47,6 +49,7 @@ class Game:
         self.state_started_at = time.monotonic()
         self.pending_after_sound: str | None = None
         self.pending_channel: pygame.mixer.Channel | None = None
+        self.auto_clicker = AutoClicker(AUTO_CLICKER_HITS_PER_SECOND)
 
     def ui(self, value: int | float) -> int:
         return int(value * UI_SCALE)
@@ -68,10 +71,12 @@ class Game:
         self.start_time = time.monotonic()
         self.is_pressed = False
         self.name_buffer = ""
+        self.auto_clicker.stop()
         self.assets.start_action_loop()
         self.set_state("playing")
 
     def end_game(self) -> None:
+        self.auto_clicker.stop()
         self.assets.stop_action_loop()
         self.is_pressed = False
         self.set_state("game_over_sound")
@@ -109,11 +114,16 @@ class Game:
         self.score = 0
         self.is_pressed = False
         self.name_buffer = ""
+        self.auto_clicker.stop()
         self.start_intro()
 
     def update_sound_transitions(self) -> None:
         if self.state == "playing":
             self.assets.update_action_loop()
+            self.auto_clicker.update(
+                self.press_auto_button,
+                self.release_auto_button,
+            )
 
         if self.pending_channel is None:
             return
@@ -166,6 +176,10 @@ class Game:
 
     def handle_playing_event(self, event: pygame.event.Event) -> None:
         if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_7 and event.mod & pygame.KMOD_ALT:
+                self.auto_clicker.toggle()
+                return
+
             self.is_pressed = True
 
         elif event.type == pygame.KEYUP:
@@ -209,6 +223,15 @@ class Game:
 
     def register_hit(self) -> None:
         self.score += POINTS_PER_HIT
+
+    def press_auto_button(self) -> None:
+        self.is_pressed = True
+
+    def release_auto_button(self) -> None:
+        if self.is_pressed:
+            self.register_hit()
+
+        self.is_pressed = False
 
     def draw_text(
         self,
